@@ -1,0 +1,9 @@
+{
+  "name": "new-service",
+  "description": "New GAS service",
+  "runtime": "gas",
+  "deploy": "clasp",
+  "shared": ["Logger"],
+  "owner": "yourname",
+  "created": "2026-02-26"
+}

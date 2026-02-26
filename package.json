@@ -1,0 +1,15 @@
+{
+  "name": "engineering-os",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Hybrid monorepo for automation services across GAS, Python, PowerShell, and Bash",
+  "scripts": {
+    "bundle": "node tools/bundle.js",
+    "bundle:hubspot": "node tools/bundle.js --service=hubspot-sync",
+    "deploy:hubspot": "node tools/deploy.js --service=hubspot-sync",
+    "deploy:all": "node tools/deploy.js --all",
+    "validate": "node tools/validate.js",
+    "list": "node tools/list-services.js",
+    "new": "node tools/scaffold.js"
+  }
+}

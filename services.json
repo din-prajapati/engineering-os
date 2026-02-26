@@ -1,0 +1,7 @@
+{
+  "hubspot-sync": {
+    "runtime": "gas",
+    "deploy": "clasp",
+    "description": "HubSpot ↔ Sheets CRM sync"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "hubspot-sync",
+  "description": "Syncs CRM contacts between HubSpot and Google Sheets",
+  "runtime": "gas",
+  "deploy": "clasp",
+  "shared": ["Logger"],
+  "owner": "yourname",
+  "created": "2026-02-26"
+}

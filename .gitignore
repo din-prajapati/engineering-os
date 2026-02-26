@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Bundled artifacts (derived, never commit)
+**/generated/
+
+# GAS credentials
+.clasprc.json
+services/**/.clasp.json
+
+# Environment
+.env
+*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# IDE
+.vscode/
+.idea/
+
+# Cursor
+.cursor/rules/codacy.mdc

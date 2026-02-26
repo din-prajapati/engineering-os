@@ -1,0 +1,10 @@
+{
+  "name": "new-service",
+  "private": true,
+  "scripts": {
+    "bundle": "node ../../tools/bundle.js --service=new-service",
+    "push": "clasp push",
+    "deploy": "npm run bundle && clasp push",
+    "open": "clasp open"
+  }
+}
