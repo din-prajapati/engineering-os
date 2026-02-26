@@ -37,15 +37,15 @@ graph TB
         end
 
         subgraph "Shared Layer"
-            SG["shared/gas/<br/>Logger · HttpClient · Retry"]
+            SG["shared/gappscript/<br/>Logger · HttpClient · Retry"]
             SP["shared/powershell/<br/>Common Modules"]
             SB["shared/bash/<br/>Common Functions"]
             SS["shared/schemas/<br/>JSON Schemas · Configs"]
         end
 
         subgraph "Services Layer"
-            S1["hubspot-sync<br/>· GAS"]
-            S2["email-engine<br/>· GAS"]
+            S1["lead-hubspot-sync<br/>· GAppScript"]
+            S2["email-engine<br/>· GAppScript"]
             S3["data-exporter<br/>· Python"]
             S4["system-maintenance<br/>· PowerShell"]
             S5["log-rotator<br/>· Bash"]
@@ -92,14 +92,14 @@ flowchart LR
     end
 
     subgraph "Deploy Targets"
-        GEN -->|clasp push| GAS[Google Apps Script]
+        GEN -->|clasp push| GAppScript[Google Apps Script]
         SVC -->|make deploy| PYTHON[Python Runtime]
         SVC -->|make deploy| SHELL[Shell / Cron]
         SVC -->|make deploy| PS[PowerShell / Task Scheduler]
     end
 
     style GEN fill:#f9f,stroke:#333
-    style GAS fill:#4285F4,color:#fff
+    style GAppScript fill:#4285F4,color:#fff
     style PYTHON fill:#306998,color:#fff
     style SHELL fill:#2E3440,color:#fff
     style PS fill:#012456,color:#fff
@@ -118,11 +118,11 @@ stateDiagram-v2
     Monitor --> Develop: Iterate
 
     state Deploy {
-        [*] --> GAS_Deploy: type=gas
+        [*] --> GAppScript_Deploy: type=gappscript
         [*] --> Python_Deploy: type=python
         [*] --> Shell_Deploy: type=shell
         [*] --> PS_Deploy: type=powershell
-        GAS_Deploy --> clasp_push
+        GAppScript_Deploy --> clasp_push
         Python_Deploy --> pip_install
         Shell_Deploy --> scp_or_cron
         PS_Deploy --> task_scheduler
@@ -159,12 +159,12 @@ engineering-os/
 │
 ├── services/
 │   │
-│   ├── hubspot-sync/                   # ── GAS Service ──
+│   ├── lead-hubspot-sync/                   # ── GAppScript Service ──
 │   │   ├── service.json                # Service manifest
 │   │   ├── package.json                # npm scripts: bundle, push, deploy
 │   │   ├── README.md                   # Service-level docs (see §10.2)
-│   │   ├── appsscript.json             # GAS project config
-│   │   ├── .clasp.json                 # GAS project ID (git-ignored in prod)
+│   │   ├── appsscript.json             # GAppScript project config
+│   │   ├── .clasp.json                 # GAppScript project ID (git-ignored in prod)
 │   │   ├── src/
 │   │   │   ├── main.gs                 # Entry point
 │   │   │   ├── Config.gs               # Service-specific config
@@ -176,7 +176,7 @@ engineering-os/
 │   │   └── tests/
 │   │       └── HubspotClient.test.js   # Jest tests (pure function stubs)
 │   │
-│   ├── email-engine/                   # ── GAS Service ──
+│   ├── email-engine/                   # ── GAppScript Service ──
 │   │   ├── service.json
 │   │   ├── package.json
 │   │   ├── README.md
@@ -222,7 +222,7 @@ engineering-os/
 │           └── main.bats               # bats-core tests
 │
 ├── shared/
-│   ├── gas/                            # GAS-compatible utilities (ES5, IIFE)
+│   ├── gappscript/                     # GAppScript-compatible utilities (ES5, IIFE)
 │   │   ├── Logger.gs
 │   │   ├── HttpClient.gs
 │   │   └── Retry.gs
@@ -240,7 +240,7 @@ engineering-os/
 ├── tools/
 │   ├── bundle.js                       # Master bundler dispatcher
 │   ├── bundlers/
-│   │   ├── gas.js                      # Copy .gs → generated/
+│   │   ├── gappscript.js               # Copy .gs → generated/
 │   │   ├── python.js                   # Copy schemas → generated/
 │   │   ├── powershell.js               # Copy .psm1 → generated/
 │   │   └── bash.js                     # Copy .sh → generated/
@@ -250,7 +250,7 @@ engineering-os/
 │   └── list-services.js                # List all registered services
 │
 ├── templates/                          # Scaffolding templates
-│   ├── gas/
+│   ├── gappscript/
 │   │   ├── service.json
 │   │   ├── package.json
 │   │   ├── appsscript.json
@@ -280,15 +280,15 @@ engineering-os/
 
 ## 3. Phase 1 — Foundation Skeleton
 
-> **Goal:** Create the repo, establish conventions, get one GAS service working manually.
+> **Goal:** Create the repo, establish conventions, get one GAppScript service working manually.
 > **Duration:** Day 1–2
 
 ### 3.1 Steps
 
 - [ ] Initialize repo and git
 - [ ] Create root `package.json`, `.gitignore`, `.editorconfig`
-- [ ] Create `services/hubspot-sync/` with GAS boilerplate
-- [ ] Create `shared/gas/` with Logger stub
+- [ ] Create `services/lead-hubspot-sync/` with GAppScript boilerplate
+- [ ] Create `shared/gappscript/` with Logger stub
 - [ ] Create `docs/architecture.md` (this document)
 - [ ] Validate: `clasp push` works from service directory
 
@@ -301,7 +301,7 @@ node_modules/
 # Bundled artifacts (derived, never commit)
 **/generated/
 
-# GAS credentials
+# GAppScript credentials
 .clasprc.json
 services/**/.clasp.json
 
@@ -356,11 +356,11 @@ indent_style = tab
   "name": "engineering-os",
   "version": "0.1.0",
   "private": true,
-  "description": "Hybrid monorepo for automation services across GAS, Python, PowerShell, and Bash",
+  "description": "Hybrid monorepo for automation services across GAppScript, Python, PowerShell, and Bash",
   "scripts": {
     "bundle": "node tools/bundle.js",
-    "bundle:hubspot": "node tools/bundle.js --service=hubspot-sync",
-    "deploy:hubspot": "node tools/deploy.js --service=hubspot-sync",
+    "bundle:lead-hubspot": "node tools/bundle.js --service=lead-hubspot-sync",
+    "deploy:lead-hubspot": "node tools/deploy.js --service=lead-hubspot-sync",
     "deploy:all": "node tools/deploy.js --all",
     "validate": "node tools/validate.js",
     "list": "node tools/list-services.js",
@@ -369,14 +369,14 @@ indent_style = tab
 }
 ```
 
-### 3.5 First Service: `services/hubspot-sync/`
+### 3.5 First Service: `services/lead-hubspot-sync/`
 
 **`service.json`**
 ```json
 {
-  "name": "hubspot-sync",
+  "name": "lead-hubspot-sync",
   "description": "Syncs CRM contacts between HubSpot and Google Sheets",
-  "runtime": "gas",
+  "runtime": "gappscript",
   "deploy": "clasp",
   "shared": ["Logger", "HttpClient", "Retry"],
   "owner": "yourname",
@@ -387,10 +387,10 @@ indent_style = tab
 **`package.json`**
 ```json
 {
-  "name": "hubspot-sync",
+  "name": "lead-hubspot-sync",
   "private": true,
   "scripts": {
-    "bundle": "node ../../tools/bundle.js --service=hubspot-sync",
+    "bundle": "node ../../tools/bundle.js --service=lead-hubspot-sync",
     "push": "clasp push",
     "deploy": "npm run bundle && clasp push",
     "open": "clasp open"
@@ -411,19 +411,19 @@ indent_style = tab
 **`src/main.gs`**
 ```javascript
 /**
- * hubspot-sync — Entry Point
+ * lead-hubspot-sync — Entry Point
  * Syncs CRM contacts between HubSpot and Google Sheets.
  */
 
 function main() {
-  LoggerUtil.info("hubspot-sync started");
+  LoggerUtil.info("lead-hubspot-sync started");
 
   try {
     var config = getConfig_();
     syncContacts_(config);
-    LoggerUtil.info("hubspot-sync completed successfully");
+    LoggerUtil.info("lead-hubspot-sync completed successfully");
   } catch (e) {
-    LoggerUtil.error("hubspot-sync failed: " + e.message);
+    LoggerUtil.error("lead-hubspot-sync failed: " + e.message);
     throw e;
   }
 }
@@ -444,8 +444,8 @@ function syncContacts_(config) {
 ### 3.6 Phase 1 Validation Checklist
 
 - [ ] `git init` + first commit
-- [ ] `cd services/hubspot-sync && clasp push` succeeds
-- [ ] Service runs in GAS editor without errors
+- [ ] `cd services/lead-hubspot-sync && clasp push` succeeds
+- [ ] Service runs in GAppScript editor without errors
 - [ ] `.gitignore` correctly excludes `generated/`, `.clasp.json`
 
 ---
@@ -461,19 +461,19 @@ function syncContacts_(config) {
 graph LR
     subgraph "shared/"
         direction TB
-        GAS["gas/<br/>Logger.gs<br/>HttpClient.gs<br/>Retry.gs"]
+        GAppScript["gappscript/<br/>Logger.gs<br/>HttpClient.gs<br/>Retry.gs"]
         PS["powershell/<br/>CommonUtils.psm1"]
         BASH["bash/<br/>common.sh"]
         SCHEMA["schemas/<br/>error-codes.json<br/>logging-format.json"]
     end
 
     subgraph "Bundler copies into services"
-        S1["hubspot-sync/src/generated/"]
+        S1["lead-hubspot-sync/src/generated/"]
         S2["system-maintenance/src/generated/"]
         S3["log-rotator/src/generated/"]
     end
 
-    GAS -->|bundle| S1
+    GAppScript -->|bundle| S1
     PS -->|bundle| S2
     BASH -->|bundle| S3
     SCHEMA -.->|available to all| S1
@@ -481,18 +481,18 @@ graph LR
     SCHEMA -.->|available to all| S3
 ```
 
-### 4.2 GAS Shared Utilities
+### 4.2 GAppScript Shared Utilities
 
-All GAS shared code **must** follow these constraints:
+All GAppScript shared code **must** follow these constraints:
 - ES5 syntax only (no `let`, `const`, arrow functions, template literals)
 - IIFE pattern for namespacing
 - No `import`/`require`/`export`
 - Pure functions where possible
 
-**`shared/gas/Logger.gs`**
+**`shared/gappscript/Logger.gs`**
 ```javascript
 /**
- * LoggerUtil — Structured logging for GAS services.
+ * LoggerUtil — Structured logging for GAppScript services.
  * Usage: LoggerUtil.info("message"), LoggerUtil.error("message", errorObj)
  */
 var LoggerUtil = (function () {
@@ -536,10 +536,10 @@ var LoggerUtil = (function () {
 })();
 ```
 
-**`shared/gas/HttpClient.gs`**
+**`shared/gappscript/HttpClient.gs`**
 ```javascript
 /**
- * HttpClient — Standardized HTTP calls for GAS services.
+ * HttpClient — Standardized HTTP calls for GAppScript services.
  * Usage: HttpClient.get(url, headers), HttpClient.post(url, payload, headers)
  */
 var HttpClient = (function () {
@@ -584,10 +584,10 @@ var HttpClient = (function () {
 })();
 ```
 
-**`shared/gas/Retry.gs`**
+**`shared/gappscript/Retry.gs`**
 ```javascript
 /**
- * RetryUtil — Retry logic with exponential backoff for GAS services.
+ * RetryUtil — Retry logic with exponential backoff for GAppScript services.
  * Usage: RetryUtil.run(function, maxRetries, delayMs)
  */
 var RetryUtil = (function () {
@@ -765,7 +765,7 @@ flowchart TD
     CMD["npm run bundle --service=X"]
     CMD --> DISPATCH["tools/bundle.js<br/>(dispatcher)"]
     DISPATCH -->|reads| SJ["services/X/service.json"]
-    SJ -->|runtime: gas| BG["bundlers/gas.js"]
+    SJ -->|runtime: gappscript| BG["bundlers/gappscript.js"]
     SJ -->|runtime: python| BP["bundlers/python.js"]
     SJ -->|runtime: powershell| BPS["bundlers/powershell.js"]
     SJ -->|runtime: bash| BB["bundlers/bash.js"]
@@ -845,13 +845,13 @@ if (serviceFlag) {
 
 ### 5.3 Runtime-Specific Bundlers
 
-**`tools/bundlers/gas.js`**
+**`tools/bundlers/gappscript.js`**
 ```javascript
 const fs = require("fs");
 const path = require("path");
 
 function bundle(serviceName, manifest, rootDir) {
-  const sharedDir = path.join(rootDir, "shared", "gas");
+  const sharedDir = path.join(rootDir, "shared", "gappscript");
   const targetDir = path.join(rootDir, "services", serviceName, "src", "generated");
 
   // Clean and recreate
@@ -860,7 +860,7 @@ function bundle(serviceName, manifest, rootDir) {
   }
   fs.mkdirSync(targetDir, { recursive: true });
 
-  // Copy shared GAS files
+  // Copy shared GAppScript files
   const sharedFiles = manifest.shared || [];
 
   if (sharedFiles.length === 0) {
@@ -990,13 +990,13 @@ module.exports = { bundle };
 **`services.json`**
 ```json
 {
-  "hubspot-sync": {
-    "runtime": "gas",
+  "lead-hubspot-sync": {
+    "runtime": "gappscript",
     "deploy": "clasp",
     "description": "HubSpot ↔ Sheets CRM sync"
   },
   "email-engine": {
-    "runtime": "gas",
+    "runtime": "gappscript",
     "deploy": "clasp",
     "description": "Automated email campaigns via Gmail"
   },
@@ -1111,7 +1111,7 @@ const ask = (q) => new Promise(resolve => rl.question(q, resolve));
 
 async function main() {
   const name = await ask("Service name (kebab-case): ");
-  const runtime = await ask("Runtime (gas/python/powershell/bash): ");
+  const runtime = await ask("Runtime (gappscript/python/powershell/bash): ");
   const description = await ask("Description: ");
   rl.close();
 
@@ -1195,7 +1195,7 @@ flowchart TD
     subgraph "Push to main"
         PUSH[Merge to main] --> DETECT["Change Detection<br/>git diff"]
         DETECT --> MATRIX["Matrix Deploy"]
-        MATRIX --> D1["Deploy GAS services"]
+        MATRIX --> D1["Deploy GAppScript services"]
         MATRIX --> D2["Deploy Python services"]
         MATRIX --> D3["Deploy Shell services"]
     end
@@ -1248,7 +1248,7 @@ jobs:
   detect-changes:
     runs-on: ubuntu-latest
     outputs:
-      gas: ${{ steps.changes.outputs.gas }}
+      gappscript: ${{ steps.changes.outputs.gappscript }}
       python: ${{ steps.changes.outputs.python }}
       powershell: ${{ steps.changes.outputs.powershell }}
       bash: ${{ steps.changes.outputs.bash }}
@@ -1258,9 +1258,9 @@ jobs:
         id: changes
         with:
           filters: |
-            gas:
+            gappscript:
               - 'services/**/src/**/*.gs'
-              - 'shared/gas/**'
+              - 'shared/gappscript/**'
             python:
               - 'services/**/src/**/*.py'
             powershell:
@@ -1270,9 +1270,9 @@ jobs:
               - 'services/**/src/**/*.sh'
               - 'shared/bash/**'
 
-  test-gas:
+  test-gappscript:
     needs: detect-changes
-    if: needs.detect-changes.outputs.gas == 'true'
+    if: needs.detect-changes.outputs.gappscript == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -1344,7 +1344,7 @@ jobs:
           echo "services=$CHANGED" >> $GITHUB_OUTPUT
           echo "Changed services: $CHANGED"
 
-  deploy-gas:
+  deploy-gappscript:
     needs: detect-services
     if: needs.detect-services.outputs.changed != '[]'
     runs-on: ubuntu-latest
@@ -1354,27 +1354,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check if GAS service
+      - name: Check if GAppScript service
         id: check
         run: |
           RUNTIME=$(jq -r '.runtime' services/${{ matrix.service }}/service.json 2>/dev/null || echo "unknown")
           echo "runtime=$RUNTIME" >> $GITHUB_OUTPUT
 
       - name: Setup Node
-        if: steps.check.outputs.runtime == 'gas'
+        if: steps.check.outputs.runtime == 'gappscript'
         uses: actions/setup-node@v4
         with: { node-version: 20 }
 
       - name: Bundle shared code
-        if: steps.check.outputs.runtime == 'gas'
+        if: steps.check.outputs.runtime == 'gappscript'
         run: node tools/bundle.js --service=${{ matrix.service }}
 
       - name: Setup clasp credentials
-        if: steps.check.outputs.runtime == 'gas'
+        if: steps.check.outputs.runtime == 'gappscript'
         run: echo '${{ secrets.CLASP_CREDENTIALS }}' > ~/.clasprc.json
 
-      - name: Deploy to GAS
-        if: steps.check.outputs.runtime == 'gas'
+      - name: Deploy to GAppScript
+        if: steps.check.outputs.runtime == 'gappscript'
         run: |
           npm install -g @google/clasp
           cd services/${{ matrix.service }}
@@ -1392,16 +1392,16 @@ jobs:
 
 | Runtime | Framework | Shared Testable? | Service Testable? |
 |---------|-----------|-------------------|-------------------|
-| GAS | Jest | ✅ Pure functions (mock GAS globals) | ✅ Logic functions only |
+| GAppScript | Jest | ✅ Pure functions (mock GAppScript globals) | ✅ Logic functions only |
 | Python | pytest | ✅ Direct import | ✅ Standard |
 | PowerShell | Pester | ✅ Import-Module | ✅ Standard |
 | Bash | bats | ✅ Source and call | ✅ Standard |
 
-### 8.2 GAS Test Example (Jest)
+### 8.2 GAppScript Test Example (Jest)
 
-**`services/hubspot-sync/tests/HubspotClient.test.js`**
+**`services/lead-hubspot-sync/tests/HubspotClient.test.js`**
 ```javascript
-// Mock GAS globals before loading
+// Mock GAppScript globals before loading
 global.Logger = { log: jest.fn() };
 global.UrlFetchApp = { fetch: jest.fn() };
 global.PropertiesService = {
@@ -1412,8 +1412,8 @@ global.PropertiesService = {
 global.Utilities = { sleep: jest.fn() };
 
 // Load shared code (simulates bundle)
-eval(require("fs").readFileSync("../../shared/gas/Logger.gs", "utf-8"));
-eval(require("fs").readFileSync("../../shared/gas/Retry.gs", "utf-8"));
+eval(require("fs").readFileSync("../../shared/gappscript/Logger.gs", "utf-8"));
+eval(require("fs").readFileSync("../../shared/gappscript/Retry.gs", "utf-8"));
 
 describe("RetryUtil", () => {
   test("returns result on first success", () => {
@@ -1484,12 +1484,12 @@ Describe "Invoke-WithRetry" {
 
 | Service Type | Tool | Command | Target |
 |---|---|---|---|
-| GAS | clasp | `clasp push` | Google Apps Script |
+| GAppScript | clasp | `clasp push` | Google Apps Script |
 | Python | pip / manual | `make deploy` | Server / Cloud Function |
 | PowerShell | manual | `make deploy` | Task Scheduler / Azure |
 | Bash | manual / scp | `make deploy` | Cron / Server |
 
-### 9.2 GAS Deployment (Step-by-Step)
+### 9.2 GAppScript Deployment (Step-by-Step)
 
 **First-Time Setup:**
 ```bash
@@ -1500,10 +1500,10 @@ npm install -g @google/clasp
 clasp login
 
 # 3. Navigate to service
-cd services/hubspot-sync
+cd services/lead-hubspot-sync
 
-# 4. Create or clone GAS project
-clasp create --title "hubspot-sync" --type standalone
+# 4. Create or clone GAppScript project
+clasp create --title "lead-hubspot-sync" --type standalone
 # OR
 clasp clone <scriptId>
 
@@ -1514,10 +1514,10 @@ cat .clasp.json
 **Ongoing Deployment:**
 ```bash
 # From root
-npm run deploy:hubspot
+npm run deploy:lead-hubspot
 
 # OR from service directory
-cd services/hubspot-sync
+cd services/lead-hubspot-sync
 npm run deploy
 ```
 
@@ -1586,7 +1586,7 @@ flowchart LR
     subgraph "Local Development"
         ENV[".env files<br/>(git-ignored)"]
         CLASP[".clasp.json<br/>(git-ignored)"]
-        PROPS["GAS Script Properties<br/>(in GAS editor)"]
+        PROPS["GAppScript Script Properties<br/>(in GAppScript editor)"]
     end
 
     subgraph "CI/CD"
@@ -1594,7 +1594,7 @@ flowchart LR
     end
 
     subgraph "Production"
-        SP["GAS Script Properties"]
+        SP["GAppScript Script Properties"]
         EV["Environment Variables"]
         KV["Key Vault / SSM"]
     end
@@ -1607,9 +1607,9 @@ flowchart LR
 
 | Secret Type | Local | CI/CD | Production |
 |---|---|---|---|
-| GAS Script ID | `.clasp.json` (git-ignored) | GitHub Secret | N/A |
-| GAS Auth | `~/.clasprc.json` | `CLASP_CREDENTIALS` secret | N/A |
-| API Keys | GAS Script Properties | GitHub Secrets → Script Properties | Script Properties |
+| GAppScript Script ID | `.clasp.json` (git-ignored) | GitHub Secret | N/A |
+| GAppScript Auth | `~/.clasprc.json` | `CLASP_CREDENTIALS` secret | N/A |
+| API Keys | GAppScript Script Properties | GitHub Secrets → Script Properties | Script Properties |
 | DB Credentials | `.env` file | GitHub Secrets | Env vars / Key Vault |
 
 ---
@@ -1629,7 +1629,7 @@ Google Apps Script, Python, PowerShell, and Bash.
 
     npm run list                    # List all services
     npm run bundle --service=NAME   # Bundle shared code
-    npm run deploy:hubspot          # Deploy specific service
+    npm run deploy:lead-hubspot          # Deploy specific service
     npm run new                     # Scaffold new service
 
 ## Architecture
@@ -1644,8 +1644,8 @@ Google Apps Script, Python, PowerShell, and Bash.
 
 | Service | Runtime | Description |
 |---------|---------|-------------|
-| hubspot-sync | GAS | HubSpot ↔ Sheets CRM sync |
-| email-engine | GAS | Automated email campaigns |
+| lead-hubspot-sync | GAppScript | HubSpot ↔ Sheets CRM sync |
+| email-engine | GAppScript | Automated email campaigns |
 | data-exporter | Python | Dataset export & transform |
 | system-maintenance | PowerShell | Windows health checks |
 | log-rotator | Bash | Log rotation & archival |
@@ -1659,7 +1659,7 @@ service manifest, and updates the registry.
 
 ## Deployment
 
-- **GAS services** deploy via `clasp push`
+- **GAppScript services** deploy via `clasp push`
 - **Python/Shell/PS** deploy via `make deploy` in service directory
 - **CI** auto-deploys changed services on merge to `main`
 
@@ -1682,7 +1682,7 @@ Each service gets a README following this structure:
 
 ## Runtime
 
-- **Type:** {gas | python | powershell | bash}
+- **Type:** {gappscript | python | powershell | bash}
 - **Deploy:** {clasp | make | manual | cron}
 - **Owner:** {name}
 
@@ -1730,14 +1730,14 @@ Each service manages its own configuration. The convention varies by runtime:
 
 | Runtime | Config Location | Format |
 |---|---|---|
-| GAS | Script Properties (GAS editor) | Key-value |
+| GAppScript | Script Properties (GAppScript editor) | Key-value |
 | Python | `.env` + `config.py` | Environment variables |
 | PowerShell | `config.json` or parameters | JSON / Params |
 | Bash | `.env` or exported vars | Shell variables |
 
 ### 11.2 Config Template Example
 
-**GAS — `services/hubspot-sync/src/Config.gs`**
+**GAppScript — `services/lead-hubspot-sync/src/Config.gs`**
 ```javascript
 var Config = (function () {
   function get(key) {
@@ -1781,7 +1781,7 @@ gantt
     Phase 6 - Testing Framework  :p6, after p4, 5d
 
     section Expansion
-    Add 2nd GAS Service          :e1, after p5, 3d
+    Add 2nd GAppScript Service          :e1, after p5, 3d
     Add Python Service           :e2, after e1, 3d
     Add PS/Bash Service          :e3, after e2, 3d
 
@@ -1795,16 +1795,16 @@ gantt
 
 | Week | Milestone | Deliverable |
 |------|-----------|-------------|
-| 1 | Foundation | Repo + 1 GAS service + shared layer + bundler |
+| 1 | Foundation | Repo + 1 GAppScript service + shared layer + bundler |
 | 2 | Orchestration | Service registry + deploy dispatcher + scaffolder |
 | 3 | Automation | CI/CD pipelines + test stubs per runtime |
-| 4 | Expansion | 2nd GAS service + Python service reusing shared |
+| 4 | Expansion | 2nd GAppScript service + Python service reusing shared |
 | 5 | Hardening | Linting, docs polish, production readiness |
 | 6 | Platform | PS/Bash services + full cross-runtime validation |
 
 ### Do NOT Add Yet (Until 5+ Services Exist)
 
-- TypeScript build step for GAS
+- TypeScript build step for GAppScript
 - Turborepo / Nx workspace orchestration
 - Versioned shared packages
 - Environment promotion (dev → staging → prod)

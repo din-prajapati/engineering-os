@@ -1,10 +1,10 @@
-# hubspot-sync
+# lead-hubspot-sync
 
 > Syncs CRM contacts between HubSpot and Google Sheets.
 
 ## Runtime
 
-- **Type:** gas
+- **Type:** gappscript
 - **Deploy:** clasp
 - **Owner:** yourname
 
@@ -19,14 +19,16 @@
 
 ### Local Development
 
-1. Copy `.clasp.json.example` to `.clasp.json`
-2. Add your GAS script ID to `.clasp.json`
-3. Run `clasp login` (one-time)
-4. Bundle and push: `npm run deploy`
+1. Install clasp: `npm install -g @google/clasp`
+2. Login (one-time): `clasp login`
+3. Create GAppScript project: `clasp create --title "lead-hubspot-sync" --type standalone`
+4. Copy `.clasp.json.example` to `.clasp.json` and add your `scriptId` (or use the one clasp created)
+5. Validate setup: `npm run validate:clasp` (from repo root)
+6. Deploy: `npm run deploy` (from this directory)
 
 ### Configuration
 
-Set these in GAS Script Properties (File → Project properties → Script properties):
+Set these in GAppScript Script Properties (File → Project properties → Script properties):
 
 | Property         | Description      |
 |------------------|------------------|
@@ -35,7 +37,7 @@ Set these in GAS Script Properties (File → Project properties → Script prope
 
 ## Usage
 
-Run `main()` from the GAS editor or via trigger.
+Run `main()` from the GAppScript editor or via trigger.
 
 ## Deployment
 

@@ -1,5 +1,5 @@
 /**
- * LoggerUtil — Structured logging for GAS services.
+ * LoggerUtil — Structured logging for GAppScript services.
  * Phase 1 stub. Usage: LoggerUtil.info("message"), LoggerUtil.error("message", errorObj)
  */
 var LoggerUtil = (function () {

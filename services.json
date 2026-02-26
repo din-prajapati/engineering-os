@@ -1,6 +1,6 @@
 {
-  "hubspot-sync": {
-    "runtime": "gas",
+  "lead-hubspot-sync": {
+    "runtime": "gappscript",
     "deploy": "clasp",
     "description": "HubSpot ↔ Sheets CRM sync"
   }

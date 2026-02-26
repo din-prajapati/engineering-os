@@ -29,8 +29,8 @@ engineering-os/
 
 ```bash
 npm run list                    # List all services
-npm run bundle:hubspot          # Bundle shared code for hubspot-sync
-npm run deploy:hubspot          # Deploy hubspot-sync (bundle + clasp push)
+npm run bundle:lead-hubspot     # Bundle shared code for lead-hubspot-sync
+npm run deploy:lead-hubspot     # Deploy lead-hubspot-sync (bundle + clasp push)
 npm run validate                # Validate structure
 npm run new                     # Scaffold new service
 ```
@@ -38,7 +38,7 @@ npm run new                     # Scaffold new service
 ## Phase 1 Status
 
 - [x] Root package.json, .gitignore, .editorconfig
-- [x] services/hubspot-sync with GAS boilerplate
-- [x] shared/gas/ with Logger stub
+- [x] services/lead-hubspot-sync with GAppScript boilerplate
+- [x] shared/gappscript/ with Logger stub
 - [x] docs/architecture.md
-- [ ] Validate: `clasp push` works from service directory (requires clasp setup)
+- [ ] Validate: `clasp push` works — run `npm run validate:clasp` then `npm run deploy` from service dir (requires clasp login + .clasp.json)

@@ -2,7 +2,7 @@ const fs = require("fs");
 const path = require("path");
 
 function bundle(serviceName, manifest, rootDir) {
-  const sharedDir = path.join(rootDir, "shared", "gas");
+  const sharedDir = path.join(rootDir, "shared", "gappscript");
   const targetDir = path.join(rootDir, "services", serviceName, "src", "generated");
 
   // Clean and recreate
@@ -11,7 +11,7 @@ function bundle(serviceName, manifest, rootDir) {
   }
   fs.mkdirSync(targetDir, { recursive: true });
 
-  // Copy shared GAS files
+  // Copy shared GAppScript files
   const sharedFiles = manifest.shared || [];
 
   if (sharedFiles.length === 0) {

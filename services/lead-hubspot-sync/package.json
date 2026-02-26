@@ -1,8 +1,8 @@
 {
-  "name": "hubspot-sync",
+  "name": "lead-hubspot-sync",
   "private": true,
   "scripts": {
-    "bundle": "node ../../tools/bundle.js --service=hubspot-sync",
+    "bundle": "node ../../tools/bundle.js --service=lead-hubspot-sync",
     "push": "clasp push",
     "deploy": "npm run bundle && clasp push",
     "open": "clasp open"

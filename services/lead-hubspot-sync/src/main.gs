@@ -1,17 +1,17 @@
 /**
- * hubspot-sync — Entry Point
+ * lead-hubspot-sync — Entry Point
  * Syncs CRM contacts between HubSpot and Google Sheets.
  */
 
 function main() {
-  LoggerUtil.info("hubspot-sync started");
+  LoggerUtil.info("lead-hubspot-sync started");
 
   try {
     var config = getConfig_();
     syncContacts_(config);
-    LoggerUtil.info("hubspot-sync completed successfully");
+    LoggerUtil.info("lead-hubspot-sync completed successfully");
   } catch (e) {
-    LoggerUtil.error("hubspot-sync failed: " + e.message);
+    LoggerUtil.error("lead-hubspot-sync failed: " + e.message);
     throw e;
   }
 }

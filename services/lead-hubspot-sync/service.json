@@ -1,7 +1,7 @@
 {
-  "name": "hubspot-sync",
+  "name": "lead-hubspot-sync",
   "description": "Syncs CRM contacts between HubSpot and Google Sheets",
-  "runtime": "gas",
+  "runtime": "gappscript",
   "deploy": "clasp",
   "shared": ["Logger"],
   "owner": "yourname",

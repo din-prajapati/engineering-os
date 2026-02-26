@@ -12,7 +12,7 @@ const ask = (q) => new Promise(resolve => rl.question(q, resolve));
 
 async function main() {
   const name = await ask("Service name (kebab-case): ");
-  const runtime = await ask("Runtime (gas/python/powershell/bash): ");
+  const runtime = await ask("Runtime (gappscript/python/powershell/bash): ");
   const description = await ask("Description: ");
   rl.close();
 
@@ -39,7 +39,7 @@ async function main() {
     if ([".json", ".gs", ".js", ".py", ".ps1", ".sh", ".md"].indexOf(ext) === -1) return;
     let content = fs.readFileSync(filePath, "utf-8");
     content = content.replace(/new-service/g, name);
-    content = content.replace(/New GAS service|New Python service|New PowerShell service|New Bash service/g, description);
+    content = content.replace(/New GAppScript service|New Python service|New PowerShell service|New Bash service/g, description);
     fs.writeFileSync(filePath, content);
   }
   function walk(dir) {

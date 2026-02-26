@@ -30,6 +30,23 @@ function deployService(name) {
 
   switch (meta.deploy) {
     case "clasp":
+      const claspPath = path.join(serviceDir, ".clasp.json");
+      if (!dryRun && !fs.existsSync(claspPath)) {
+        console.error("\n❌ .clasp.json not found. GAppScript setup required:");
+        console.error("  1. npm install -g @google/clasp");
+        console.error("  2. clasp login");
+        console.error("  3. clasp create --title \"" + name + "\" --type standalone");
+        console.error("  4. Copy .clasp.json.example to .clasp.json and add your scriptId");
+        console.error("  5. Run: npm run deploy");
+        process.exit(1);
+      }
+      if (!dryRun) {
+        const clasp = JSON.parse(fs.readFileSync(claspPath, "utf-8"));
+        if (!clasp.scriptId || clasp.scriptId === "YOUR_SCRIPT_ID_HERE") {
+          console.error("\n❌ .clasp.json has invalid scriptId. Edit it and add your GAppScript project ID.");
+          process.exit(1);
+        }
+      }
       const pushCmd = "clasp push";
       console.log("  → " + pushCmd);
       if (!dryRun) execSync(pushCmd, { cwd: serviceDir, stdio: "inherit" });

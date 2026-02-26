@@ -7,8 +7,8 @@ Google Apps Script, Python, PowerShell, and Bash.
 
 ```bash
 npm run list                    # List all services
-npm run bundle:hubspot           # Bundle shared code for hubspot-sync
-npm run deploy:hubspot           # Deploy hubspot-sync
+npm run bundle:lead-hubspot      # Bundle shared code for lead-hubspot-sync
+npm run deploy:lead-hubspot      # Deploy lead-hubspot-sync
 npm run new                     # Scaffold new service
 ```
 
@@ -24,13 +24,14 @@ npm run new                     # Scaffold new service
 
 | Service      | Runtime | Description              |
 |-------------|---------|--------------------------|
-| hubspot-sync | GAS    | HubSpot ↔ Sheets CRM sync |
+| lead-hubspot-sync | GAppScript | HubSpot ↔ Sheets CRM sync |
 
-## GAS Deployment (hubspot-sync)
+## GAppScript Deployment (lead-hubspot-sync)
 
 1. Install clasp: `npm install -g @google/clasp`
 2. Login: `clasp login`
-3. Create `.clasp.json` in `services/hubspot-sync/` (copy from `.clasp.json.example`, add your scriptId)
-4. Deploy: `cd services/hubspot-sync && npm run deploy`
+3. Create `.clasp.json` in `services/lead-hubspot-sync/` (copy from `.clasp.json.example`, add your scriptId)
+4. Validate: `npm run validate:clasp` (checks .clasp.json, scriptId, bundle)
+5. Deploy: `cd services/lead-hubspot-sync && npm run deploy`
 
 See [docs/architecture.md](docs/architecture.md) for full details.

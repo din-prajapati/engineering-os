@@ -4,7 +4,7 @@ node_modules/
 # Bundled artifacts (derived, never commit)
 **/generated/
 
-# GAS credentials
+# GAppScript credentials
 .clasprc.json
 services/**/.clasp.json
 
